@@ -1,0 +1,21 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Final, TypeAlias
+
+from ..core import ErrorMapper, RawError
+
+CreateCampaignErrorBody: TypeAlias = RawError
+
+
+@dataclass(frozen=True, slots=True)
+class _CreateCampaignError:
+    def map(self, status_code: int, content: bytes) -> CreateCampaignErrorBody:
+        match status_code:
+            case 400 | 403 | 404 | 409 | 429 | 500:
+                return RawError(status_code, content)
+            case _:
+                return RawError(status_code, content)
+
+
+create_campaign_error_mapper: Final[ErrorMapper[CreateCampaignErrorBody]] = _CreateCampaignError()
